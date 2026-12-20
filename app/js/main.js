@@ -5,6 +5,7 @@
     var view, previous, detail, original, query, results, pages, live, playing, active;
     var refreshId = 0, searchId = 0, detailId = 0, playId = 0;
     var loading, looking, opening, cancelLoad, cancelDetail, cancelGuide, guideTimer;
+    var filters = {movies:{}, series:{}}, filterCache = {};
     var epg, bridge, limit = 100, labels = {live: 'Ao vivo', movie: 'Filmes', series: 'Séries'};
 
     function busy() { ui.busy(!!(loading || looking || opening) && !playing); }
@@ -50,6 +51,44 @@
         if (items.length) { rows.push({title: title, items: items}); }
     }
 
+    function selectedRows(name) {
+        var rule = filters[name], raw = pages[name === 'movies' ? 'movie' : 'series'] || [];
+        var genre = fold(rule.genre), year = clean(rule.year), sort = rule.sort || '';
+        var key = JSON.stringify(rule), existing = filterCache[name], r = 0, c = 0, found = [];
+        if (!genre && !year && !sort) { return raw; }
+        if (existing && existing.raw === raw && existing.key === key) { return existing.rows; }
+        var cache = filterCache[name] = {raw:raw, key:key, rows:[], pending:true};
+        function batch() {
+            var budget = 450, item, y, group, i, groups = {}, rows = [];
+            if (filterCache[name] !== cache) { return; }
+            while (r < raw.length) {
+                while (c < raw[r].items.length) {
+                    item = raw[r].items[c++];
+                    y = String(item.year || '');
+                    group = item.genres ? item.genres.join(' ') : item.category || '';
+                    if ((!genre || fold(group).indexOf(genre) >= 0) &&
+                        (!year || (year.length === 3 ? y.slice(0,3) === year : y === year))) {
+                        found.push(item);
+                    }
+                    if (--budget === 0) { setTimeout(batch, 1); return; }
+                }
+                r++; c = 0;
+            }
+            if (sort) {
+                found.sort(function (a,b) {
+                    var x = fold(a.title), z = fold(b.title);
+                    return (sort === 'year' ? (+b.year || 0) - (+a.year || 0) : 0) ||
+                        (x < z ? -1 : x > z ? 1 : 0);
+                });
+            }
+            for (i = 0; i < found.length; i++) { append(groups, rows, 'Resultados filtrados', found[i]); }
+            cache.rows = rows; cache.pending = false;
+            if (view === name && !playing) { render(); }
+        }
+        setTimeout(batch, 1);
+        return cache.rows;
+    }
+
     function render() {
         var rows = [], names = [], i, kind, group;
         if (playing) { return; }
@@ -66,11 +105,13 @@
         } else if (view === 'history') { row(rows, 'Histórico', shelf(history, false)); }
         else if (view === 'favorites') { row(rows, 'Favoritos', shelf(favorites, false)); }
         else if (view === 'search') { rows = results; }
-        else { rows = pages[view === 'movies' ? 'movie' : view] || []; }
+        else if (filters[view]) { rows = selectedRows(view); }
+        else { rows = pages[view] || []; }
         for (i = 0; i < sources.length; i++) {
             names.push({name: sources[i].name + '  ·  ' + (status[i] || 'Aguardando')});
         }
-        ui.show(view, {rows: rows, item: detail, sources: names, query: query, epg: epg, bridge: bridge});
+        ui.show(view, {rows: rows, item: detail, sources: names, query: query, epg: epg, bridge: bridge, filter: filters[view],
+            filtering: !!(filterCache[view] && filterCache[view].pending)});
         busy();
     }
 
@@ -152,6 +193,7 @@
                 append(featured, next.featured, info.title, info.item);
             });
             pages = next;
+            filterCache = {};
             live = channels;
             active = found;
             results = [];
@@ -263,7 +305,8 @@
                     loadNext();
                     return;
                 }
-                status[pos] = items.length + ' títulos';
+                status[pos] = items.length + ' títulos' + (items.warning ? ' · metadados parciais' : '');
+                if (items.warning) { errors++; lastError = source.name + ' · ' + items.warning; }
                 if (items.length > available) {
                     errors++;
                     items.length = available;
@@ -469,6 +512,18 @@
             view = name === 'menu' ? value : (view === 'detail' ? previous : 'home');
             if (view === 'search' && query) { search(query); }
             else { render(); }
+        } else if (name === 'filter' && filters[view]) {
+            if (value.field === 'clear') { filters[view] = {}; }
+            else if (value.field === 'year') {
+                if (value.value && !/^\d{3,4}$/.test(value.value)) {
+                    ui.toast('Informe um ano (2020) ou década (202).'); return;
+                }
+                filters[view].year = value.value;
+            } else if (value.field === 'genre' || value.field === 'sort') {
+                filters[view][value.field] = value.value;
+            }
+            delete filterCache[view];
+            render();
         } else if (name === 'open') { open(value); }
         else if (name === 'favorite') { favorite(value); }
         else if (name === 'play') {
@@ -502,6 +557,7 @@
 
     S.start = function () {
         view = 'home';
+        filters = {movies:{}, series:{}}; filterCache = {};
         looking = opening = false;
         pages = {};
         results = [];
@@ -519,6 +575,7 @@
 
     S.destroy = function () {
         searchId++;
+        filterCache = {};
         cancelRefresh();
         closeDetail();
         if (playing) { playId++; remember(false); playing = null; }

@@ -7,6 +7,7 @@ import ipaddress
 import re
 import secrets
 import socket
+import ssl
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, urljoin, urlsplit
@@ -116,6 +117,7 @@ class Handler(BaseHTTPRequestHandler):
             self.server.slots.release()
 
     def forward(self):
+        host = '-'
         sent = False
         connection = response = None
         try:
@@ -128,8 +130,13 @@ class Handler(BaseHTTPRequestHandler):
             byte_range = self.headers.get('Range')
             if len(urls) != 1 or (byte_range and not re.fullmatch(r'bytes=(?:\d+-\d*|-\d+)', byte_range)):
                 raise ValueError("Pedido inválido")
+            # Log only a validated hostname; never the URL, token, path or query.
+            host = urlsplit(urls[0]).hostname or '-'
+            if not re.fullmatch(r'[A-Za-z0-9.-]{1,253}', host):
+                host = '-'
             connection, response, url = upstream(urls[0], self.server.allowed, byte_range)
             if response.status not in (200, 206):
+                self.server.report(host, 'HTTP %s' % response.status)
                 self.send_error(response.status if 400 <= response.status < 600 else 502)
                 return
             kind = response.getheader('Content-Type', 'application/octet-stream').split(';')[0]
@@ -170,7 +177,11 @@ class Handler(BaseHTTPRequestHandler):
                 while head:
                     self.wfile.write(head)
                     head = response.read1(65536)
-        except (ValueError, UnicodeError, OSError, http.client.HTTPException):
+        except (ValueError, UnicodeError, OSError, http.client.HTTPException) as error:
+            reason = ('TLS' if isinstance(error, ssl.SSLError) else
+                      'Destino ou formato recusado' if isinstance(error, ValueError) else
+                      'Rede / transferência')
+            self.server.report(host, reason)
             if not sent:
                 self.send_error(502, 'Verifique origens, TLS e formato')
         finally:
@@ -183,9 +194,14 @@ class Handler(BaseHTTPRequestHandler):
 class Bridge(ThreadingHTTPServer):
     def __init__(self, address, tv, allowed, token):
         self.tv, self.allowed, self.token = tv, allowed, token
+        self.diagnostic = False
         self.slots = threading.BoundedSemaphore(8)
         super().__init__(address, Handler)
         self.base = 'http://%s:%d/%s' % (*self.server_address, token)
+
+    def report(self, host, reason):
+        if self.diagnostic:
+            print('Bridge: %s — %s' % (host, reason), flush=True)
 
     def verify_request(self, request, client_address):
         request.settimeout(20)
@@ -199,6 +215,7 @@ def main():
     parser.add_argument('--port', type=int, default=8765)
     parser.add_argument('--allow', required=True, nargs='+', help='hosts públicos exatos com porta se explícita')
     parser.add_argument('--token', default=secrets.token_hex(8))
+    parser.add_argument('--diagnostic', action='store_true', help='erros e host, sem URL ou credenciais')
     args = parser.parse_args()
     if not re.fullmatch('[A-Za-z0-9_-]{12,128}', args.token) or not 1024 <= args.port <= 65535:
         parser.error('Use porta de 1024 a 65535 e código de 12 a 128 caracteres')
@@ -207,6 +224,7 @@ def main():
             sock.connect((args.tv, 80))
             args.ip = lan(sock.getsockname()[0])
     with Bridge((args.ip, args.port), args.tv, {host.lower() for host in args.allow}, args.token) as server:
+        server.diagnostic = args.diagnostic
         print('Saimo Legacy Bridge • informe na TV', server.base, flush=True)
         try:
             server.serve_forever()

@@ -257,7 +257,8 @@
                     return results.length < MAX;
                 }, function () {
                     if (!results.length) { j.finish(bad); return; }
-                    j.get(base + 'fichas.txt', function (ignored, data) {
+                    j.get(base + 'fichas.txt', function (error, data) {
+                        if (error) { results.warning = 'Metadados: ' + error; }
                         var prefix = '';
                         j.lines(data, function (line) {
                             var f, item;
@@ -266,7 +267,7 @@
                             item = dict[f[0] + '|' + f[1]];
                             if (!item) { return; }
                             if (f[3]) { item.poster = absolute(base, valid(f[3]) ? f[3] : prefix + f[3]); }
-                            if (f[4]) { item.category = f[4].split(',')[0] || item.category; }
+                            if (f[4]) { item.genres = f[4].split(',').map(function (g) { return g.trim(); }).filter(function (g) { return !!g; }); item.category = item.genres[0] || item.category; }
                         }, highlights);
                     });
                 });

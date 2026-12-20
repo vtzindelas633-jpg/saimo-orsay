@@ -42,6 +42,11 @@ async function main(){
     action('menu','movies');
     assert.equal(model.rows.length,5);
     assert.equal(model.rows[4].items.length,18);
+    action('filter',{field:'genre',value:'inexistente'});
+    await new Promise(ok=>setTimeout(ok,40));
+    assert.equal(model.rows.length,0);
+    action('filter',{field:'clear'});
+    assert.equal(model.rows.length,5);
     action('search','filme');
     action('search','agua');
     await wait();

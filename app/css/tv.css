@@ -140,3 +140,14 @@ p { color:#d6dbe6; line-height:29px; }
 #captions { position:absolute; bottom:54px; left:130px; width:1020px; text-align:center;
     max-height:200px; overflow:hidden; word-wrap:break-word; font-size:30px; line-height:40px; font-weight:bold; white-space:pre-wrap; text-shadow:0 2px 4px #000; }
 #caption { background:rgba(0,0,0,.72); }
+
+/* Neo: superfícies estáticas, sem blur, novas fontes ou animações contínuas. */
+#menu { background:#101327; border-right:1px solid #30365b; }
+.tab.selected { background:#252d55; color:#8cddff; }
+.tab.focus { background:#263c67; box-shadow:0 0 0 3px #58e6ff; }
+.card { background:#20233b; border-radius:17px; }
+.card.focus { border-color:#66e5ff; }
+#dialog { background:#171b31; border-color:#505b89; }
+#rowTitle { letter-spacing:.4px; }
+#header { color:#e1e9ff; }
+#counter,#nextRow { color:#b7c6ed; }

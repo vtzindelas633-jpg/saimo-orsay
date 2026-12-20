@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 1.1.0 — desenvolvimento (não validado na TV)
+
+- Filtros por gênero, ano/década e ordenação; processamento em lotes.
+- Visual Neo com CSS leve.
+- Metadados parciais sinalizados e diagnóstico opcional do Bridge.
+- Reprodução e importação de canais ainda requerem diagnóstico com fontes de teste autorizadas.
+
 ## 1.0.0
 
 Primeira versão do port independente para Smart Hub Orsay.

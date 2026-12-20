@@ -48,6 +48,15 @@ class BridgeTest(unittest.TestCase):
             upstream.assert_called_once_with(target, self.server.allowed, (req or {}).get('Range'))
             return result
 
+    def test_diagnostic_default_off(self):
+        self.assertFalse(self.server.diagnostic)
+        with patch('builtins.print') as output:
+            self.server.report('test.invalid', 'TLS')
+            output.assert_not_called()
+            self.server.diagnostic = True
+            self.server.report('test.invalid', 'TLS')
+            output.assert_called_once()
+
     def test_hls(self):
         playlist = b'#EXTM3U\n#EXT-X-VERSION:5\n#EXT-X-MAP:URI="../init.mp4"\n#EXTINF:5,\nx.ts?k=7&j=9\n'
         code, headers, data = self.fetch(playlist, 'index.m3u8', 200)

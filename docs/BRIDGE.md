@@ -20,3 +20,7 @@ Primeiro teste sem Bridge. O widget usa a rede e o player da TV diretamente. O B
 - O Bridge só consulta hosts públicos explicitamente permitidos, inclusive após redirecionamentos. Não use curingas. Um HTTP 502 pode significar host ausente, certificado inválido, origem fora do ar ou formato incompatível. Para um servidor local, desative o Bridge e use o acesso direto.
 - Até oito transferências simultâneas. Os vídeos passam por blocos e aceitam Range simples quando suportado pela origem. Listas iniciadas por #EXTM3U têm limite de 2 MiB neste modo. O Bridge resolve referências relativas em HLS, sem retirar proteções. Não há transcodificação, quebra de DRM, cabeçalhos personalizados, cookies ou remux. Use fontes compatíveis com o decodificador da TV.
 - Se o Android suspender o Termux, a reprodução pode parar. Mantenha o processo em primeiro plano e confira as opções de bateria. Uma mudança de IP exige reconfiguração.
+
+### Diagnóstico (1.1.0)
+
+Acrescente `--diagnostic` ao comando habitual para registrar erros e o hostname, sem exibir URLs completas ou credenciais. O Bridge mantém a lista de permissões explícitas e não contorna DRM. Um host recusado não comprova que seja uma fonte autorizada.
