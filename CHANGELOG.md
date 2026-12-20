@@ -6,6 +6,7 @@
 - Visual Neo com CSS leve.
 - Metadados parciais sinalizados e diagnóstico opcional do Bridge.
 - Correções de transporte HTTP, CORS de erros, MIME de imagens, rotas HLS e importação de JSON de canais; filtros de qualidade explicitamente incompatível.
+- Teste local de reprodução MP4 próprio, independente de serviços externos.
 - A reprodução, a importação das fontes reais e as capas ainda exigem validação física com conteúdo autorizado.
 
 ## 1.0.0

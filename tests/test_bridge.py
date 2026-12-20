@@ -88,6 +88,18 @@ class BridgeTest(unittest.TestCase):
         self.assertEqual(code, 403)
         self.assertEqual(dict(headers)['Access-Control-Allow-Origin'], '*')
 
+    def test_local_video_isolated(self):
+        route = '/mytestbridge/test.mp4'
+        with patch('bridge.upstream') as upstream:
+            self.assertEqual(self.request(route)[0], 404)
+            self.server.test_data = b'0123456789'
+            code, headers, body = self.request(route, {'Range':'bytes=2-5'})
+            self.assertEqual((code, body), (206, b'2345'))
+            self.assertEqual(dict(headers)['Content-Range'], 'bytes 2-5/10')
+            self.assertEqual(self.request(route, {'Range':'bytes=20-'})[0], 416)
+            self.assertEqual(self.request(route, method='HEAD')[2], b'')
+            upstream.assert_not_called()
+
     def test_range(self):
         content = bytes(range(256)) * 500
         code, headers, body = self.fetch(content, 'test.mp4', 206,

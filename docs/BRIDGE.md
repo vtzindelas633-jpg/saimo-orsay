@@ -26,3 +26,11 @@ Primeiro teste sem Bridge. O widget usa a rede e o player da TV diretamente. O B
 Acrescente `--diagnostic` ao comando habitual para registrar erros e o hostname, sem exibir URLs completas ou credenciais. O Bridge mantém a lista de permissões explícitas e não contorna DRM. Um host recusado não comprova que seja uma fonte autorizada.
 
 O diagnóstico registra status HTTP e MIME de respostas e motivos de falha. A lista de hosts continua explícita; não há autorização automática, remoção de DRM ou transcodificação. Imagens PNG/JPEG/GIF com MIME genérico podem ser identificadas pelo cabeçalho binário.
+
+### Teste local independente de fontes externas
+
+Com um MP4 H.264 próprio e autorizado de até 8 MiB, acrescente `--test-video /caminho/teste.mp4` ao comando do Bridge. Em Ajustes, escolha **Teste local de vídeo**. O vídeo é servido apenas à TV autorizada, com o token existente, sem consultar servidores externos nem gravar histórico. Se a conexão ou reprodução falhar aqui, investigue o player nativo e a rede local antes de investigar catálogos. Para gerar um vídeo sintético no Termux, caso tenha FFmpeg instalado:
+
+```sh
+ffmpeg -f lavfi -i color=c=blue:s=320x180:r=15 -t 5 -c:v libx264 -profile:v baseline -pix_fmt yuv420p -movflags +faststart -an teste.mp4
+```

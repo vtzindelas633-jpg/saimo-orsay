@@ -242,6 +242,7 @@
             ['Atualizar catálogos', 'refresh', 'Recarregue suas fontes e o guia de programação.'],
             ['Guia de programação' + (data.epg ? '   •   ativo' : ''), 'epg', 'Informe a URL do guia XMLTV ou JSON do Saimo. Deixe o campo vazio para desativar o guia.'],
             ['Saimo Legacy Bridge' + (data.bridge ? '   •   ativo' : ''), 'bridge', 'Se a conexão direta falhar, informe o endereço do Bridge na rede local. Deixe vazio para voltar ao acesso direto.'],
+            ['Teste local de vídeo', 'testVideo', 'Reproduz um MP4 próprio pelo Bridge iniciado com --test-video. Não consulta fontes externas.'],
             ['Limpar histórico', 'clear', 'Apague o histórico e as posições salvas para continuar assistindo.']
         ];
         var sources = data.sources || [], i;

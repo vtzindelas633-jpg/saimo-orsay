@@ -215,6 +215,7 @@
         if (bridge === undefined) { bridge = load('bridge', ''); }
         if (!bridge) { return url; }
         if (!validBridge(bridge)) { return ''; }
+        if (url === bridge + '/test.mp4') { return url; }
         if (url.indexOf(bridge + '/') === 0 &&
                 /^\/fetch(?:\.(?:ts|mp4|m3u8|jpg|jpeg|png|gif))?\?url=/.test(url.slice(bridge.length))) {
             return url;

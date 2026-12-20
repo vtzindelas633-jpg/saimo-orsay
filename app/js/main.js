@@ -342,6 +342,7 @@
     function remember(finished) {
         var item = playing.parent, key = identity(item), i, old, state = playing.state;
         var time = Math.floor(state.position || 0), duration = Math.floor(state.duration || 0);
+        if (item._test) { return; }
         if (!finished && !time && item.type !== 'live') { return; }
         if (!finished && item.type === 'live' && !playing.started) { return; }
         if (item.type === 'live' || finished) { time = duration = 0; }
@@ -524,6 +525,9 @@
             }
             delete filterCache[view];
             render();
+        } else if (name === 'testVideo') {
+            if (!bridge || !core.validBridge(bridge)) { ui.toast('Configure o Bridge com --test-video primeiro.'); return; }
+            play({_sid:'diagnostic', id:'local-test', title:'Teste local H.264', type:'movie', url:bridge + '/test.mp4', _test:true});
         } else if (name === 'open') { open(value); }
         else if (name === 'favorite') { favorite(value); }
         else if (name === 'play') {
