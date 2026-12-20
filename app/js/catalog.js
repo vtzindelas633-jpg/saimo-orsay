@@ -249,7 +249,7 @@
                 if (fail) { j.finish(fail); return; }
                 j.lines(text, function (line) {
                     var f = line.split('\t'), key, group, item;
-                    if (!f[0] || /^\s*\(?\d{4}\)?\s*$/.test(f[0]) || !/^[fs]$/.test(f[1]) || !/^[A-Z#]$/.test(f[2])) { return; }
+                    if (!f[0] || /^\s*\(\d{4}\)\s*$/.test(f[0]) || !/^[fs]$/.test(f[1]) || !/^[A-Z#]$/.test(f[2])) { return; }
                     group = groups[f[2]] || (groups[f[2]] = {base: base, letter: f[2]});
                     key = f[1] + '|' + f[0];
                     item = {id: seed + '-' + id(key + '|' + (f[3] || '')), title: f[0],

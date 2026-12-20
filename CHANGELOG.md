@@ -2,7 +2,7 @@
 
 ## 1.1.0 — desenvolvimento (não validado na TV)
 
-- Filtros por gênero, ano/década e ordenação; processamento em lotes.
+- Filtros por gênero, ano/década, favoritos, histórico e ordenação; processamento em lotes.
 - Visual Neo com CSS leve.
 - Metadados parciais sinalizados e diagnóstico opcional do Bridge.
 - Correções de transporte HTTP, CORS de erros, MIME de imagens, rotas HLS e importação de JSON de canais; filtros de qualidade explicitamente incompatível.

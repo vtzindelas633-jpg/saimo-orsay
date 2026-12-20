@@ -107,7 +107,7 @@ async function main() {
 
     const base = root + 'vod/';
     replies[base + 'indice.txt'] = 'base: 0 ' + root + 'assets/\n#\t1\t1';
-    replies[base + 'busca.txt'] = '1 Série\ts\t#\t2020\n2 Filme\tf\t#';
+    replies[base + 'busca.txt'] = '1 Série\ts\t#\t2020\n2 Filme\tf\t#\n1917\tf\t#\t2019\n(2007)\tf\t#\t2007';
     replies[base + 'fichas.txt'] = 'capa: ' + root + 'img\ns\t1 Série\t1\t/serie.png\tDrama,TV';
     replies[base + 'filmes-%23.txt'] = '2 Filme\tdub=0:1001\tleg=0:1002';
     replies[base + 'series-%23.txt'] = '1 Série\t2020\t0\t2';
@@ -119,6 +119,8 @@ async function main() {
     assert.equal(titles[0].genres.length, 2);
     assert.equal(titles[0].features[0].title, 'Em alta');
     assert.equal(titles[1].url, undefined);
+    assert.equal(titles.length,3);
+    assert.equal(titles[2].title,'1917');
     const movie = await invoke('resolve', titles[1]);
     assert.equal(movie.url, root + 'assets/1001.mp4');
     assert.equal(movie.variants.length, 2);

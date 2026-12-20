@@ -216,7 +216,7 @@
                 desc = 'Nenhum título disponível. Atualize as listas ou verifique suas fontes em Ajustes.';
                 buttons[0] = ['Atualizar', 'refresh'];
             }
-        } else if (data.filter && (data.filter.genre || data.filter.year || data.filter.sort)) {
+        } else if (data.filter && (data.filter.genre || data.filter.year || data.filter.sort || data.filter.state)) {
             desc = data.filtering ? 'Filtrando o catálogo…' : 'Nenhum título corresponde aos filtros.';
             buttons = [['Filtros', 'filters'], ['Limpar filtros', 'filterClear']];
         } else if (view === 'search') {
@@ -433,13 +433,17 @@
             });
         });
     }
+    function filterState(value) {
+        return value === 'favorite' ? 'Favoritos' : value === 'history' ? 'No histórico' :
+            value === 'unseen' ? 'Fora do histórico' : 'Todos';
+    }
     function filterMenu() {
         var rule = data.filter || {};
         dialog('filter', 'Filtros do catálogo', 'Setas para escolher · OK para alterar · RETURN para voltar');
         show('field', false);
         popup.options = ['Gênero: ' + (rule.genre || 'Todos'), 'Ano ou década: ' + (rule.year || 'Todos'),
             'Ordem: ' + (rule.sort === 'title' ? 'A–Z' : rule.sort === 'year' ? 'Mais recentes' : 'Original'),
-            'Limpar filtros'];
+            'Coleção: ' + filterState(rule.state), 'Limpar filtros'];
         filterOptions();
     }
     function filterOptions() {
@@ -464,6 +468,8 @@
                         });
                 } else if (choice === 2) {
                     action('filter', {field:'sort',value:!rule.sort ? 'title' : rule.sort === 'title' ? 'year' : ''});
+                } else if (choice === 3) {
+                    action('filter', {field:'state',value:!rule.state ? 'favorite' : rule.state === 'favorite' ? 'history' : rule.state === 'history' ? 'unseen' : ''});
                 } else { action('filter',{field:'clear'}); }
             } else { p.y = bound(p.y + line, p.options.length); filterOptions(); }
         } else if (p.mode === 'category') {

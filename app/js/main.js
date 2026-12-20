@@ -53,9 +53,9 @@
 
     function selectedRows(name) {
         var rule = filters[name], raw = pages[name === 'movies' ? 'movie' : 'series'] || [];
-        var genre = fold(rule.genre), year = clean(rule.year), sort = rule.sort || '';
+        var genre = fold(rule.genre), year = clean(rule.year), sort = rule.sort || '', state = rule.state || '';
         var key = JSON.stringify(rule), existing = filterCache[name], r = 0, c = 0, found = [];
-        if (!genre && !year && !sort) { return raw; }
+        if (!genre && !year && !sort && !state) { return raw; }
         if (existing && existing.raw === raw && existing.key === key) { return existing.rows; }
         var cache = filterCache[name] = {raw:raw, key:key, rows:[], pending:true};
         function batch() {
@@ -67,7 +67,10 @@
                     y = String(item.year || '');
                     group = item.genres ? item.genres.join(' ') : item.category || '';
                     if ((!genre || fold(group).indexOf(genre) >= 0) &&
-                        (!year || (year.length === 3 ? y.slice(0,3) === year : y === year))) {
+                        (!year || (year.length === 3 ? y.slice(0,3) === year : y === year)) &&
+                        (!state || (state === 'favorite' && marked[identity(item)]) ||
+                            (state === 'history' && remembered[identity(item)]) ||
+                            (state === 'unseen' && !remembered[identity(item)]))) {
                         found.push(item);
                     }
                     if (--budget === 0) { setTimeout(batch, 1); return; }
@@ -335,6 +338,7 @@
             marked[key] = true;
         }
         decorate(item);
+        filterCache = {};
         render();
         if (save('favorites', favorites)) { ui.toast(item.favorite ? 'Adicionado aos favoritos' : 'Favorito removido'); }
     }
@@ -352,6 +356,7 @@
         old = {key: key, time: time, duration: duration, episode: playing.item.id};
         history.unshift(old);
         remembered[key] = old;
+        filterCache = {};
         if (history.length > 60) {
             old = history.pop();
             delete remembered[old.key];
@@ -520,7 +525,7 @@
                     ui.toast('Informe um ano (2020) ou década (202).'); return;
                 }
                 filters[view].year = value.value;
-            } else if (value.field === 'genre' || value.field === 'sort') {
+            } else if (value.field === 'genre' || value.field === 'sort' || value.field === 'state') {
                 filters[view][value.field] = value.value;
             }
             delete filterCache[view];
@@ -541,6 +546,7 @@
         else if (name === 'clear') {
             history = [];
             remembered = {};
+            filterCache = {};
             for (i in active) {
                 if (active.hasOwnProperty(i)) { decorate(active[i]); }
             }

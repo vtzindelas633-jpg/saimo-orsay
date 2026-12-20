@@ -58,4 +58,4 @@ Licença [MIT](LICENSE). Do [Saimo-Site](https://github.com/SaimoTV/Saimo-Site) 
 
 ## Neo: filtros e testes
 
-Nas telas Filmes e Séries, pressione `1` para combinar gênero e ano/década e escolher ordenação. O Bridge oferece `--diagnostic` para identificar falhas sem imprimir URLs completas. Use apenas fontes autorizadas. Um resultado positivo em CI não garante reprodução ou desempenho no hardware físico.
+Nas telas Filmes e Séries, pressione `1` para combinar gênero, ano/década, favoritos ou histórico e escolher ordenação. O Bridge oferece `--diagnostic` para identificar falhas sem imprimir URLs completas. Use apenas fontes autorizadas. Um resultado positivo em CI não garante reprodução ou desempenho no hardware físico.
