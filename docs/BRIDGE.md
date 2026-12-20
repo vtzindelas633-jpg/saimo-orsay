@@ -24,3 +24,5 @@ Primeiro teste sem Bridge. O widget usa a rede e o player da TV diretamente. O B
 ### Diagnóstico (1.1.0)
 
 Acrescente `--diagnostic` ao comando habitual para registrar erros e o hostname, sem exibir URLs completas ou credenciais. O Bridge mantém a lista de permissões explícitas e não contorna DRM. Um host recusado não comprova que seja uma fonte autorizada.
+
+O diagnóstico registra status HTTP e MIME de respostas e motivos de falha. A lista de hosts continua explícita; não há autorização automática, remoção de DRM ou transcodificação. Imagens PNG/JPEG/GIF com MIME genérico podem ser identificadas pelo cabeçalho binário.

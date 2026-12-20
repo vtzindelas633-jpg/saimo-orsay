@@ -15,10 +15,10 @@ class BridgeTest(unittest.TestCase):
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
 
-    def request(self, route, headers=None):
+    def request(self, route, headers=None, method='GET'):
         client = http.client.HTTPConnection(*self.server.server_address, timeout=3)
         try:
-            client.request('GET', route, headers=headers or {})
+            client.request(method, route, headers=headers or {})
             response = client.getresponse()
             return response.status, response.getheaders(), response.read()
         finally:
@@ -65,7 +65,28 @@ class BridgeTest(unittest.TestCase):
         self.assertIn(b'%2Flive%2Fx.ts%3Fk%3D7%26j%3D9', data)
         self.assertIn(b'test.invalid%2Finit.mp4', data)
         self.assertIn(self.server.base.encode(), data)
+        self.assertIn(b'/fetch.ts?url=', data)
         self.assertEqual(self.fetch(b'#EXTM3U\n#EXT-X-KEY:METHOD=AES-128\n', 'i.m3u8', 200)[0], 502)
+
+    def test_image_mime_and_head(self):
+        png = b'\x89PNG\r\n\x1a\n' + b'example'
+        code, headers, body = self.fetch(png, 'poster.png', 200)
+        self.assertEqual((code, body), (200, png))
+        self.assertEqual(dict(headers)['Content-Type'], 'image/png')
+        response = io.BytesIO(b'video')
+        response.status = 200
+        response.getheader = {'Content-Length':'5', 'Content-Type':'video/mp4'}.get
+        target = 'https://test.invalid/video.mp4'
+        with patch('bridge.upstream', return_value=(Mock(), response, target)):
+            code, headers, body = self.request('/mytestbridge/fetch.mp4?url=' + quote(target, safe=''), method='HEAD')
+            self.assertEqual((code, body), (200, b''))
+            self.assertEqual(dict(headers)['Content-Length'], '5')
+            self.assertEqual(response.tell() if not response.closed else 0, 0)
+
+    def test_denied_origin_has_cors(self):
+        code, headers, _ = self.request('/mytestbridge/fetch?url=' + quote('https://other.invalid/', safe=''))
+        self.assertEqual(code, 403)
+        self.assertEqual(dict(headers)['Access-Control-Allow-Origin'], '*')
 
     def test_range(self):
         content = bytes(range(256)) * 500

@@ -99,6 +99,8 @@
         if (!valid(url)) { return; }
         if (!item.url) { item.url = url; }
         if (!item.variants) { item.variants = []; }
+        var i;
+        for (i = 0; i < item.variants.length; i++) { if (item.variants[i].url === url) { return; } }
         if (item.variants.length < 32) {
             item.variants.push({url: url, label: name || 'Fonte ' + (item.variants.length + 1)});
         }
@@ -180,7 +182,7 @@
                 } else if (current) {
                     if (name === 'logo') { current.poster = absolute(url, value); }
                     if (name === 'categoria') { current.category = value; }
-                    if (name === 'fonte') { flush(); pending = {url: value}; }
+                    if (name === 'fonte') { flush(); pending = {url: absolute(url, value)}; }
                     if (pending && /^(referer|agente|chave)$/.test(name)) { pending.skip = true; }
                     if (pending && /^(nome|qualidade)$/.test(name)) { pending.name = value; }
                 }
@@ -222,7 +224,8 @@
         // Use apenas títulos encontrados no índice atual. Um destaque ausente
         // ou de outra seção não deve criar uma opção sem fonte no carrossel.
         function highlights() {
-            j.get(base + 'destaques.txt', function (ignored, text) {
+            j.get(base + 'destaques.txt', function (error, text) {
+                if (error && !results.warning) { results.warning = 'Destaques: ' + error; }
                 var group, prefix = '', count = 0;
                 j.lines(text, function (line) {
                     var f = line.split('\t'), item;
@@ -238,7 +241,7 @@
                     item.features.push({title: group, order: ++count});
                     return count < 400;
                 }, function () { dict = null; j.finish(null, results); });
-            }, 131072, 4500);
+            }, 524288, 12000);
         }
         index(j, base, true, function (err) {
             if (err) { j.finish(err); return; }
@@ -246,7 +249,7 @@
                 if (fail) { j.finish(fail); return; }
                 j.lines(text, function (line) {
                     var f = line.split('\t'), key, group, item;
-                    if (!f[0] || !/^[fs]$/.test(f[1]) || !/^[A-Z#]$/.test(f[2])) { return; }
+                    if (!f[0] || /^\s*\(?\d{4}\)?\s*$/.test(f[0]) || !/^[fs]$/.test(f[1]) || !/^[A-Z#]$/.test(f[2])) { return; }
                     group = groups[f[2]] || (groups[f[2]] = {base: base, letter: f[2]});
                     key = f[1] + '|' + f[0];
                     item = {id: seed + '-' + id(key + '|' + (f[3] || '')), title: f[0],
@@ -269,7 +272,7 @@
                             if (f[3]) { item.poster = absolute(base, valid(f[3]) ? f[3] : prefix + f[3]); }
                             if (f[4]) { item.genres = f[4].split(',').map(function (g) { return g.trim(); }).filter(function (g) { return !!g; }); item.category = item.genres[0] || item.category; }
                         }, highlights);
-                    });
+                    }, 8388608, 45000);
                 });
             });
         });
@@ -443,17 +446,25 @@
     }
 
     function jsonList(text, url) {
-        var data = parse(text), groups = data && data.categories, items = [], i, k, rows, c;
-        if (!Array.isArray(groups)) { return items; }
+        var data = parse(text), groups = data && data.categories, items = [], i, k, rows, c, link, entry;
+        if (!Array.isArray(groups)) {
+            rows = Array.isArray(data) ? data : data && data.channels;
+            if (!Array.isArray(rows)) { return items; }
+            groups = [{name:'TV', channels:rows}];
+        }
         for (i = 0; i < groups.length; i++) {
             rows = groups[i] && groups[i].channels;
             if (!Array.isArray(rows)) { continue; }
             for (k = 0; k < rows.length && items.length < MAX; k++) {
                 c = rows[k];
-                if (!c || !c.name || !valid(c.streamUrl) || c.headers || c.drm) { continue; }
-                items.push({type: 'live', id: id(url + ':' + (c.id || c.name)), title: String(c.name),
-                    category: String(groups[i].name || 'TV'), tvg: String(c.id || ''), url: c.streamUrl,
-                    poster: absolute(url, c.logoUrl)});
+                if (!c || !c.name || c.headers || c.drm || c.referer || c.key || c.license) { continue; }
+                link = absolute(url, c.streamUrl || c.url);
+                if (!valid(link)) { continue; }
+                entry = {type: 'live', id: id(url + ':' + (c.id || c.name)), title: String(c.name),
+                    category: String(c.category || groups[i].name || 'TV'), tvg: String(c.id || ''),
+                    poster: absolute(url, c.logoUrl || c.logo)};
+                source(entry, link);
+                items.push(entry);
             }
         }
         return items;
@@ -467,7 +478,7 @@
                     if (!items.length && reserve) { read(reserve); return; }
                     j.finish(items.length ? null : (err || EMPTY), items);
                 }
-                if (/^\s*\{/.test(text)) { submit(jsonList(text, address)); }
+                if (/^\s*[\[{]/.test(text)) { submit(jsonList(text, address)); }
                 else { playlist(j, address, text, submit); }
             });
         }

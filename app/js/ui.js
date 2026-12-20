@@ -88,7 +88,9 @@
             url = String(url).replace(/^(https?:\/\/image\.tmdb\.org\/t\/p\/)(?:w[0-9]+|original)\//i, '$1' + size + '/');
         }
         var source = url && /^https?:\/\//i.test(url) ? S.core.media(url) : '';
-        if ((img.getAttribute('src') || '') === source) { return; }
+        if ((img.getAttribute('src') || '') === source && !img._saimoFailed) { return; }
+        if (img._saimoFailed && img._saimoFailed === source && img._saimoRetry > +new Date()) { return; }
+        img._saimoFailed = null;
         visible(img, false);
         if (img.id !== 'scene') { visible(img.previousSibling, true); }
         img.onload = img.onerror = null;
@@ -98,7 +100,7 @@
             if (img.id !== 'scene') { visible(img.previousSibling, false); }
             visible(img, true);
         };
-        img.onerror = function () { visible(img, false); };
+        img.onerror = function () { img._saimoFailed = source; img._saimoRetry = +new Date() + 30000; visible(img, false); };
         img.src = source;
     }
     function releaseArt() {

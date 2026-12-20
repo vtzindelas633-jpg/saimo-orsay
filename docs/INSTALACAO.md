@@ -1,4 +1,4 @@
-# Instalar o Saimo Orsay Edition v1.0.0 pelo Android
+# Instalar o Saimo Orsay Edition v1.1.0 pelo Android
 
 O alvo é a Samsung UN32J4300 com **Smart Hub Orsay**. Os menus variam por país e firmware. Confira se a sua TV oferece a conta `develop`, a opção de configurar um IP e a sincronização de aplicativos do usuário. Há [registro comunitário do procedimento na série J4300](https://github.com/oherau/jellyfin-samsung-orsay-os/tree/f552c64502c4b39753ace72ae83e814379bb2d6f#2014-h-series-plus-selected-j-and-k-series). A validação física deste pacote está pendente.
 
@@ -7,7 +7,7 @@ O alvo é a Samsung UN32J4300 com **Smart Hub Orsay**. Os menus variam por país
 ## 1. Preparar o celular
 
 1. Conecte TV e Android à mesma rede local confiável. A TV pode usar cabo. Evite a rede de convidados e suspenda VPNs que desviem o tráfego local. A rede precisa permitir comunicação entre os dois aparelhos.
-2. Instale [Termux](https://termux.dev/) pelo canal indicado pelo projeto. No navegador do celular, baixe **Saimo-Termux-v1.0.0.zip** e **SHA256SUMS** dos arquivos da versão para a pasta Download. O primeiro arquivo já contém o ZIP da TV. Mantenha os nomes originais.
+2. Instale [Termux](https://termux.dev/) pelo canal indicado pelo projeto. No navegador do celular, baixe **Saimo-Termux-v1.1.0.zip** e **SHA256SUMS** dos arquivos da versão para a pasta Download. O primeiro arquivo já contém o ZIP da TV. Mantenha os nomes originais.
 3. No Termux, execute os comandos abaixo e autorize o acesso aos downloads quando solicitado.
 
 ```sh
@@ -16,7 +16,7 @@ pkg install python unzip coreutils
 termux-setup-storage
 ```
 
-4. Verifique o pacote antes de abri-lo. O resultado deve indicar sucesso para `Saimo-Termux-v1.0.0.zip`. Se o nome mudou, o arquivo não foi encontrado ou a soma divergiu, pare e confira os downloads.
+4. Verifique o pacote antes de abri-lo. O resultado deve indicar sucesso para `Saimo-Termux-v1.1.0.zip`. Se o nome mudou, o arquivo não foi encontrado ou a soma divergiu, pare e confira os downloads.
 
 ```sh
 cd ~/storage/downloads
@@ -26,9 +26,9 @@ grep '  Saimo-Termux-v1\.0\.0\.zip$' SHA256SUMS | sha256sum -c -
 5. Extraia o kit em uma pasta nova. O instalador confere os arquivos internos, detecta o IPv4 e tenta abrir a porta TCP 80 apenas nesse IP. Mantenha o Termux em primeiro plano enquanto instala.
 
 ```sh
-mkdir ~/saimo-1.0.0
-unzip Saimo-Termux-v1.0.0.zip -d ~/saimo-1.0.0
-cd ~/saimo-1.0.0
+mkdir ~/saimo-1.1.0
+unzip Saimo-Termux-v1.1.0.zip -d ~/saimo-1.1.0
+cd ~/saimo-1.1.0
 bash instalar.sh
 ```
 
@@ -53,7 +53,7 @@ Se o Android bloquear a porta 80 e não houver servidor ou proxy local disponív
 4. Mantenha **Enter/OK** pressionado de novo e escolha **Iniciar sincronização de aplicativos do usuário** (*Start User App Sync* ou *Start App Sync*). Aguarde a conclusão. No servidor local, procure respostas HTTP 200 para o XML e o ZIP.
 5. Abra **Saimo Orsay** na lista. Encerre o servidor com **Ctrl+C**, desative qualquer raiz ou proxy temporário e volte à conta habitual se necessário. O servidor de instalação pode ficar desligado. Se você ativar o Bridge, ele deve permanecer ligado durante a reprodução e as consultas de todas as fontes, conforme [BRIDGE.md](BRIDGE.md).
 
-Se o login ou esses menus não existirem, confirme o sistema e o firmware antes de continuar. Não há procedimento alternativo verificado aqui para ativar esses menus. Este pacote não requer mudanças no firmware. A instalação por USB não faz parte deste fluxo.
+Se o login ou esses menus não existirem, confirme o sistema e o firmware antes de continuar. Não há procedimento alternativo verificado aqui para ativar esses menus. Este pacote não requer mudanças no firmware. A instalação por USB é um fluxo independente, descrito abaixo.
 
 ## Diagnóstico e atualização
 
@@ -64,4 +64,8 @@ Se o login ou esses menus não existirem, confirme o sistema e o firmware antes 
 | O ZIP chega, mas o app não aparece | Aguarde o fim da sincronização, confira espaço disponível, sistema da TV e integridade do arquivo. Evite repetir a sincronização sem conferir os outros apps. |
 | O app abre, mas uma lista falha | A instalação terminou. Verifique a fonte autorizada, o formato, rede, data e hora, TLS e o Bridge opcional. |
 
-Para atualizar, guarde suas fontes e configurações e repita os passos com o kit da versão desejada. O arquivo `widgetlist.xml` avulso contém **192.168.0.2** como exemplo. O instalador sempre gera o XML servido com o IP efetivo e o tamanho real do pacote em bytes. O nome de download `Widget/SaimoOrsay.zip` identifica os mesmos bytes de `Saimo-Orsay-v1.0.0.zip`. Não descompacte o ZIP interno ao publicá-lo no servidor.
+Para atualizar, guarde suas fontes e configurações e repita os passos com o kit da versão desejada. O arquivo `widgetlist.xml` avulso contém **192.168.0.2** como exemplo. O instalador sempre gera o XML servido com o IP efetivo e o tamanho real do pacote em bytes. O nome de download `Widget/SaimoOrsay.zip` identifica os mesmos bytes de `Saimo-Orsay-v1.1.0.zip`. Não descompacte o ZIP interno ao publicá-lo no servidor.
+
+## Instalação USB (método validado na v1.0.0)
+
+Extraia `Saimo-USB-v1.1.0.zip` na raiz de um pendrive FAT32, mantendo `SaimoOrsay/index.html` e os demais arquivos dentro de `SaimoOrsay`. Desligue a TV, conecte o USB, ligue novamente e abra o Smart Hub. Se necessário, entre na conta `develop`. Não altere o firmware. O método funcionou na UN32J4300 com a versão anterior; esta revisão ainda precisa ser validada no aparelho. Guarde uma cópia da pasta anterior antes de atualizar. Mantenha o USB conectado se o app for executado a partir dele.

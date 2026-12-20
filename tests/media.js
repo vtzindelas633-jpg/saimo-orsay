@@ -67,6 +67,14 @@ async function main() {
     assert.equal(list[0].variants.length, 1);
     assert.equal(list[0].variants[0].label, 'HD');
     assert.equal(list[0].poster, root + 'tv.png');
+    replies[root + 'public.json'] = JSON.stringify([
+        {name:'Canal aberto',url:'/public.m3u8',logo:'/public.png',category:'Educação'},
+        {name:'Protegido',url:'/protected.m3u8',drm:true}
+    ]);
+    const publicList = await load(root + 'public.json');
+    assert.equal(publicList.length,1);
+    assert.equal(publicList[0].url,root + 'public.m3u8');
+    assert.equal(publicList[0].poster,root + 'public.png');
     replies[root + 'guia.txt'] = 'meuguia\tNoticias\tN1';
     replies[guide] = JSON.stringify({m: {N1: [
         [time / 1000 - 15, time / 1000 + 15, 'Agora'], [time / 1000 + 15, time / 1000 + 50, 'Depois']
@@ -108,6 +116,7 @@ async function main() {
     const titles = await load(base + 'indice.txt');
     assert.equal(titles[0].poster, root + 'img/serie.png');
     assert.equal(titles[0].category, 'Drama');
+    assert.equal(titles[0].genres.length, 2);
     assert.equal(titles[0].features[0].title, 'Em alta');
     assert.equal(titles[1].url, undefined);
     const movie = await invoke('resolve', titles[1]);

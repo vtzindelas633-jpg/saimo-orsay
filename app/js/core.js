@@ -216,11 +216,11 @@
         if (!bridge) { return url; }
         if (!validBridge(bridge)) { return ''; }
         if (url.indexOf(bridge + '/') === 0 &&
-                /^\/fetch(?:\.(?:ts|mp4|m3u8))?\?url=/.test(url.slice(bridge.length))) {
+                /^\/fetch(?:\.(?:ts|mp4|m3u8|jpg|jpeg|png|gif))?\?url=/.test(url.slice(bridge.length))) {
             return url;
         }
         // Alguns players classificam pelo sufixo do caminho, sem a query.
-        ext = /\.(m3u8|mp4|ts)$/i.exec(url.split(/[?#]/, 1)[0]);
+        ext = /\.(m3u8|mp4|ts|jpg|jpeg|png|gif)$/i.exec(url.split(/[?#]/, 1)[0]);
         try {
             return bridge + '/fetch' + (ext ? ext[0].toLowerCase() : '') +
                 '?url=' + encodeURIComponent(url);
@@ -287,7 +287,9 @@
                 if (code >= 200 && code < 300) { body = xhr.responseText; }
             } catch (ignoreStatus) {}
             if (typeof body !== 'string') {
-                finish(code ? 'A fonte respondeu com HTTP ' + code + '.' : networkError, '');
+                finish(code === 403 ? 'Acesso recusado (HTTP 403). Confira a autorização e os hosts do Bridge.' :
+                    code === 502 ? 'Bridge ou origem indisponível (HTTP 502). Confira o diagnóstico no celular.' :
+                    code ? 'A fonte respondeu com HTTP ' + code + '.' : networkError, '');
             } else if (tooLarge(body, max)) { finish(oversize, ''); }
             else { finish(null, body); }
         }
