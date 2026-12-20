@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://www.samsung.com/">
+    <widgetname itemtype="string">Saimo Orsay</widgetname>
+    <widgetid itemtype="string">SaimoOrsay</widgetid>
+    <ver itemtype="string">1.0.0</ver>
+    <description itemtype="string">Saimo TV para Samsung Orsay</description>
+    <author itemtype="group">
+        <name itemtype="string">Saimo Orsay</name>
+        <link itemtype="string">https://github.com/vtzindelas633-jpg/saimo-orsay</link>
+    </author>
+    <icon itemtype="string">icon.png</icon>
+    <ThumbIcon itemtype="string">icon/106x87.png</ThumbIcon>
+    <BigThumbIcon itemtype="string">icon/115x95.png</BigThumbIcon>
+    <ListIcon itemtype="string">icon/85x70.png</ListIcon>
+    <BigListIcon itemtype="string">icon/95x78.png</BigListIcon>
+    <category itemtype="string">video</category>
+    <type itemtype="string">user</type>
+    <fullwidget itemtype="boolean">y</fullwidget>
+    <autoUpdate itemtype="boolean">n</autoUpdate>
+    <ticker itemtype="boolean">n</ticker>
+    <srcctl itemtype="boolean">y</srcctl>
+    <childlock itemtype="boolean">n</childlock>
+    <dcont itemtype="boolean">y</dcont>
+    <audiomute itemtype="boolean">n</audiomute>
+    <videomute itemtype="boolean">n</videomute>
+    <width itemtype="string">1280</width>
+    <height itemtype="string">720</height>
+</widget>

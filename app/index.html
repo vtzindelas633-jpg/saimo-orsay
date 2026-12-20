@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Saimo Orsay Edition</title>
+    <link rel="stylesheet" type="text/css" href="css/tv.css">
+    <script type="text/javascript" src="$MANAGER_WIDGET/Common/API/Widget.js"></script>
+    <script type="text/javascript" src="$MANAGER_WIDGET/Common/API/TVKeyValue.js"></script>
+    <script type="text/javascript" src="$MANAGER_WIDGET/Common/API/Plugin.js"></script>
+    <script type="text/javascript" src="js/core.js"></script>
+    <script type="text/javascript" src="js/catalog.js"></script>
+    <script type="text/javascript" src="js/player.js"></script>
+    <script type="text/javascript" src="js/ui.js"></script>
+    <script type="text/javascript" src="js/main.js"></script>
+</head>
+<body onload="Saimo.start()" onunload="Saimo.destroy()">
+    <object id="pluginPlayer" border="0" classid="clsid:SAMSUNG-INFOLINK-PLAYER" width="0" height="0"></object>
+    <a id="remote" href="#">.</a>
+    <div id="stage">
+        <div id="app">
+            <div id="hero"><img id="scene" alt=""><div id="shade"></div></div>
+            <div id="header"><span id="section"></span><span id="clock"></span></div>
+            <div id="welcome" class="panel">
+                <div id="brand"><img id="brandArt" alt="Saimo TV"></div>
+                <div id="welcomeLabel" class="accent"></div>
+                <h1 id="welcomeTitle"></h1>
+                <p id="welcomeText"></p>
+                <div id="startButtons"></div>
+            </div>
+            <div id="info" class="panel">
+                <div id="meta" class="accent"></div>
+                <h1 id="title"></h1>
+                <p id="description"></p>
+                <div id="buttons"></div>
+            </div>
+            <div id="rail" class="panel">
+                <h2 id="rowTitle"></h2><div id="counter"></div>
+                <div id="cards"></div>
+                <div id="nextRow"></div>
+            </div>
+            <div id="settings" class="panel">
+                <h1>Minhas listas</h1>
+                <div id="options"></div>
+                <div id="hint"><h2 id="optionTitle"></h2><p id="optionText"></p></div>
+            </div>
+            <div id="guide"></div>
+            <div id="scrim"></div>
+            <div id="menu">
+                <img id="logo" alt="" src="icon.png">
+                <div id="wordmark">Saimo TV</div>
+                <div id="tabs"></div>
+            </div>
+        </div>
+        <div id="captions"><span id="caption"></span></div>
+        <div id="player">
+            <div id="playStatus" class="accent"></div>
+            <h2 id="playTitle"></h2>
+            <div id="tracks"></div>
+            <div id="elapsed"></div>
+            <div id="timeline"><div id="played"></div></div>
+            <div id="transport"></div>
+        </div>
+        <div id="modal">
+            <div id="dialog">
+                <h2 id="prompt"></h2>
+                <div id="field"></div>
+                <div id="keys"></div>
+                <p id="help"></p>
+            </div>
+        </div>
+        <div id="message"></div>
+        <div id="loading"><b></b> Carregando…</div>
+    </div>
+</body>
+</html>

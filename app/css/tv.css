@@ -1,0 +1,142 @@
+/* Espaço lógico HD. A transparência fora de #app deixa o vídeo nativo à vista. */
+* { margin:0; padding:0; box-sizing:border-box; -webkit-box-sizing:border-box; }
+html, body { width:100%; height:100%; overflow:hidden; background:transparent; }
+body { color:white; font:20px Arial,sans-serif; }
+#pluginPlayer, #remote { position:absolute; left:-80px; top:0; outline:none; }
+#stage { position:absolute; left:0; top:0; width:1280px; height:720px; overflow:hidden;
+    -webkit-transform-origin:0 0; transform-origin:0 0; }
+#app, #scrim, #modal { position:absolute; top:0; right:0; bottom:0; left:0; }
+#app { background:#070709; }
+#app.empty, #app.settings { background:#0a0d16 url(../images/fundo.jpg) no-repeat; }
+#header { position:absolute; left:137px; top:38px; right:56px; line-height:36px; font-size:21px; font-weight:bold; }
+#section { display:inline-block; max-width:800px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#clock { float:right; text-shadow:0 1px 4px #000; }
+.accent { color:#00e3ff; font-size:18px; font-weight:bold; }
+h1, h2, .accent, .single { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+h1 { font-size:42px; line-height:54px; letter-spacing:-1px; }
+h2 { font-size:26px; line-height:38px; }
+p { color:#d6dbe6; line-height:29px; }
+.panel, #scrim, #scene, #player, #modal, #captions, #message, #loading { display:none; }
+.button, .key, .option { display:inline-block; text-align:center; font-size:19px; font-weight:bold;
+    border:2px solid transparent; background:#252837; padding:0 23px; line-height:46px; height:50px;
+    border-radius:26px; margin-right:12px; vertical-align:middle; overflow:hidden; white-space:nowrap;
+    -webkit-transition:background-color .08s; transition:background-color .08s; }
+.button.focus, .key.focus, .option.focus { background:#00e3ff; color:#03141a; }
+#scrim, #modal { background:rgba(3,5,13,.74); }
+#menu { position:absolute; left:0; top:0; height:720px; width:100px; overflow:hidden;
+    background:#0b0d15; border-right:1px solid #202331; }
+#menu.expanded { width:288px; }
+#logo { display:block; z-index:1; position:absolute; left:25px; top:29px; width:54px; height:54px; border-radius:14px; }
+#wordmark { position:absolute; left:100px; top:39px; font-size:31px; font-weight:bold; white-space:nowrap; }
+#tabs { position:absolute; left:23px; top:114px; }
+.tab { position:relative; height:56px; line-height:56px; width:56px; margin-bottom:14px;
+    font-weight:bold; border-radius:16px; white-space:nowrap; color:#d2d7e4; }
+.expanded .tab { width:244px; }
+.tab i { background:url(../images/symbols.png) no-repeat; position:absolute; left:12px; top:12px; width:32px; height:32px; opacity:.84; }
+.tab span { display:none; margin-left:74px; }
+.expanded .tab span { display:inline; }
+.tab.selected { color:#00e3ff; background:#083644; }
+.tab.selected i, .expanded .tab i { opacity:1; }
+.tab.focus { color:white; background:#094659; box-shadow:0 0 0 3px #00e3ff; }
+#guide { position:absolute; bottom:30px; right:56px; color:#c6cbd9; font-size:16px; }
+#guide b, #help b { display:inline-block; width:22px; height:22px; line-height:22px; margin:0 7px 0 19px;
+    color:#080b11; text-align:center; background:#dce5ed; font-size:15px; border-radius:6px; }
+#guide b.red, #help b.red { background:#ff7181; }
+#guide b.green, #help b.green { background:#70edad; }
+#guide b.yellow { background:#ffd56a; }
+#guide b.blue { background:#6bb8ff; }
+
+/* Boas-vindas */
+#welcome { position:absolute; top:234px; left:166px; width:1040px; }
+#welcomeLabel { text-transform:uppercase; letter-spacing:3px; font-size:16px; }
+#welcomeTitle { font-size:51px; line-height:66px; margin:12px 0; width:665px; }
+#welcomeText { width:570px; font-size:23px; line-height:33px; word-wrap:break-word; }
+#startButtons { margin-top:35px; }
+#brand { position:absolute; right:28px; top:-32px; width:309px; height:309px; overflow:hidden; border-radius:61px;
+    background:#111931; box-shadow:0 0 65px rgba(0,227,255,.23); }
+#brand img { position:absolute; left:-52px; top:-52px; width:413px; height:413px; }
+
+/* Destaque e carrossel. Seis cartões são reutilizados em qualquer categoria. */
+#hero { position:absolute; top:0; right:0; width:790px; height:435px; overflow:hidden; background:#101320 url(../images/fundo.jpg); }
+#scene { position:absolute; width:100%; top:0; left:0; }
+#scene.portrait { width:auto; max-width:410px; height:320px; left:auto; right:105px; top:38px; border-radius:14px; }
+#shade { position:absolute; top:0; right:0; bottom:0; left:0;
+    background:-webkit-linear-gradient(left,#070709 0%,rgba(7,7,9,.82) 20%,rgba(7,7,9,0) 75%),
+               -webkit-linear-gradient(top,rgba(7,7,9,.35),rgba(7,7,9,0) 35%,#070709 100%);
+    background:linear-gradient(to right,#070709 0%,rgba(7,7,9,.82) 20%,rgba(7,7,9,0) 75%),
+               linear-gradient(to bottom,rgba(7,7,9,.35),rgba(7,7,9,0) 35%,#070709 100%); }
+#info { position:absolute; left:137px; top:109px; width:740px; text-shadow:0 2px 4px #000; }
+#title { margin:4px 0 8px; }
+#description { width:645px; height:84px; overflow:hidden; line-height:28px; white-space:pre-line; }
+#buttons { margin-top:13px; text-shadow:none; }
+#rail { position:absolute; top:316px; left:137px; width:1093px; }
+#rowTitle { max-width:852px; }
+#counter { position:absolute; right:6px; top:8px; font-size:17px; color:#aeb7c9; }
+#cards { height:268px; margin-top:14px; white-space:nowrap; }
+.card { display:inline-block; position:relative; width:167px; height:250px; margin-right:17px;
+    overflow:hidden; background:#181c29; border-radius:13px; border:3px solid transparent;
+    -webkit-transition:-webkit-transform .08s, border-color .08s; transition:transform .08s, border-color .08s; }
+.card.focus { border-color:#00e3ff; -webkit-transform:scale(1.04); transform:scale(1.04); }
+.card.wide { width:259px; height:178px; }
+.card img { display:none; position:absolute; left:0; top:0; width:100%; height:100%; }
+.card.wide img { width:auto; height:115px; top:10px; left:0; right:0; margin:auto; max-width:100%; }
+.card .fallback { position:absolute; top:35%; left:0; width:100%; color:#74819c; text-align:center; font-size:44px; font-weight:bold; }
+.card.wide .fallback { top:22%; }
+.card .name { position:absolute; bottom:0; left:0; width:100%; padding:28px 10px 12px;
+    font-size:17px; font-weight:bold; background:rgba(6,7,9,.83);
+    background:-webkit-linear-gradient(top,rgba(0,0,0,0),rgba(0,0,0,.95) 72%);
+    background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.95) 72%); }
+.card .bar, #played { position:absolute; bottom:0; left:0; height:5px; background:#00e3ff; }
+.card .saved { position:absolute; right:8px; top:8px; height:27px; width:27px; line-height:27px;
+    text-align:center; border-radius:50%; background:#012433 url(../images/symbols.png) -163px -2px; }
+#nextRow { position:absolute; top:337px; left:0; width:405px; color:#aeb7c9; overflow:hidden;
+    text-overflow:ellipsis; white-space:nowrap; font-size:17px; }
+.detail #rail { top:382px; }
+.detail #nextRow { top:271px; }
+.detail.plain #info { top:187px; }
+.detail.plain #hero { height:720px; }
+.detail.plain #description { height:168px; }
+.detail.plain #scene.portrait { max-width:385px; height:434px; top:127px; right:85px; }
+.detail.plain #buttons { margin-top:30px; }
+
+/* Ajustes */
+#settings { position:absolute; left:137px; top:109px; }
+#options { width:555px; margin-top:21px; }
+.option { display:block; text-align:left; margin:0 0 9px; width:100%; border-radius:12px;
+    text-overflow:ellipsis; background:#181d2b; }
+#hint { position:absolute; top:77px; left:620px; width:420px; }
+#optionText { margin-top:12px; }
+
+/* Diálogos, teclado e avisos */
+#dialog { position:absolute; width:780px; left:250px; top:74px; padding:34px 40px;
+    background:#101421; border:1px solid #354056; border-radius:22px; }
+#modal.short #dialog { top:235px; }
+#field { background:#060810; color:white; padding:0 16px; font-size:22px;
+    margin:15px 0; line-height:52px; height:52px; overflow:hidden; white-space:pre; border-radius:10px; }
+#field.long { white-space:pre-wrap; word-wrap:break-word; font-size:21px; line-height:30px; height:365px; padding:10px 15px; }
+.key { margin:3px; min-width:63px; padding:0; border-radius:9px; line-height:43px; height:47px; }
+#keys { margin:12px 0 16px; }
+#help { color:#b8c2d6; font-size:17px; }
+#help b { margin-left:6px; }
+#loading, #message { position:absolute; top:33px; padding:11px 20px; background:#092839;
+    border:1px solid #247e95; border-radius:12px; font-size:19px; font-weight:bold; }
+#loading { right:143px; }
+#message { left:180px; width:920px; text-align:center; word-wrap:break-word; }
+#loading b { display:inline-block; width:16px; height:16px; border:3px solid #00e3ff;
+    border-right-color:transparent; border-radius:50%; -webkit-animation:spin .9s linear infinite; animation:spin .9s linear infinite; }
+@-webkit-keyframes spin { to { -webkit-transform:rotate(360deg); } }
+@keyframes spin { to { transform:rotate(360deg); } }
+
+/* OSD */
+#player { position:absolute; bottom:0; left:0; right:0; padding:22px 58px 41px;
+    background:rgba(7,7,9,.92); }
+#playTitle { width:900px; margin:3px 0; }
+#playStatus { max-width:865px; }
+#tracks { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#tracks, #elapsed { font-size:17px; color:#d8e1ef; }
+#elapsed { position:absolute; right:60px; top:53px; font-size:22px; font-weight:bold; }
+#timeline { position:relative; height:5px; margin:15px 0 23px; background:#474858; }
+#transport .button { padding:0 16px; height:43px; line-height:39px; font-size:18px; }
+#captions { position:absolute; bottom:54px; left:130px; width:1020px; text-align:center;
+    max-height:200px; overflow:hidden; word-wrap:break-word; font-size:30px; line-height:40px; font-weight:bold; white-space:pre-wrap; text-shadow:0 2px 4px #000; }
+#caption { background:rgba(0,0,0,.72); }

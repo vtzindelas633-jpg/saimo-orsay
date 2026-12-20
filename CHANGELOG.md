@@ -1,0 +1,13 @@
+# Histórico de versões
+
+## 1.0.0
+
+Primeira versão do port independente para Smart Hub Orsay.
+
+- Interface de TV em português com carrosséis, títulos em destaque, busca sem acentos, detalhes, temporadas, favoritos e retomada.
+- Leitura de catálogos Saimo, IPTV M3U, HLS, MP4 e Xtream Codes, com guia XMLTV ou JSON.
+- Saimo Legacy Player via Infolink, seleção de fontes e faixas, legendas externas, reconexão e reprodução consecutiva de episódios.
+- Carregamento em lotes, cache local limitado, paginação, redução de imagens e cancelamento de operações.
+- Servidor de sincronização, instalador Termux, Saimo Legacy Bridge opcional e pipeline GitHub Actions.
+
+O [relatório de compatibilidade](docs/COMPATIBILIDADE.md) descreve o alcance dos testes e as limitações desta versão.
