@@ -1,16 +1,16 @@
-# Saimo Orsay Edition v1.0.0
+# Saimo Orsay Edition v1.1.0
 
 Port independente do Saimo TV para o Smart Hub **Samsung Orsay**, com alvo na UN32J4300 de 2015. Interface em português, controle remoto e reprodução pelo plugin nativo Infolink. O widget funciona sem servidor auxiliar quando a TV consegue acessar as fontes e decodificar a mídia.
 
 **A validação física na UN32J4300 está pendente.** Veja o [relatório de compatibilidade](docs/COMPATIBILIDADE.md) antes de instalar. A sincronização do Smart Hub pode remover outros aplicativos de desenvolvedor.
 
-[Baixar a versão 1.0.0](https://github.com/vtzindelas633-jpg/saimo-orsay/releases/tag/v1.0.0) · [Instalação por celular](docs/INSTALACAO.md) · [Bridge opcional](docs/BRIDGE.md) · [Arquitetura](docs/ARQUITETURA.md) · [Mudanças](CHANGELOG.md)
+Versão 1.1.0 em desenvolvimento — consulte os artefatos de CI · [Instalação por celular](docs/INSTALACAO.md) · [Bridge opcional](docs/BRIDGE.md) · [Arquitetura](docs/ARQUITETURA.md) · [Mudanças](CHANGELOG.md)
 
 ## Instalação pelo celular
 
-Baixe **Saimo-Termux-v1.0.0.zip** e **SHA256SUMS**. O kit contém o widget, o instalador e o servidor de sincronização. Siga o [manual](docs/INSTALACAO.md) para verificar a integridade, extrair o kit, executar `bash instalar.sh` e informar o IP no Smart Hub. A TV busca `/widgetlist.xml` por HTTP na porta 80. Quando o Android não permite essa porta, o manual explica as alternativas com servidor local ou proxy reverso.
+Baixe **Saimo-Termux-v1.1.0.zip** e **SHA256SUMS**. O kit contém o widget, o instalador e o servidor de sincronização. Siga o [manual](docs/INSTALACAO.md) para verificar a integridade, extrair o kit, executar `bash instalar.sh` e informar o IP no Smart Hub. A TV busca `/widgetlist.xml` por HTTP na porta 80. Quando o Android não permite essa porta, o manual explica as alternativas com servidor local ou proxy reverso.
 
-O ZIP interno **Saimo-Orsay-v1.0.0.zip** é o widget. O manifesto avulso contém um IP de exemplo. O instalador gera o manifesto real com o IP da rede e o tamanho exato do ZIP. Não há etapa de root, modificação de firmware ou instalação de pacote Tizen.
+O ZIP interno **Saimo-Orsay-v1.1.0.zip** é o widget. O manifesto avulso contém um IP de exemplo. O instalador gera o manifesto real com o IP da rede e o tamanho exato do ZIP. Não há etapa de root, modificação de firmware ou instalação de pacote Tizen.
 
 ## Primeira utilização
 
@@ -50,8 +50,12 @@ npm run build
 (cd dist && sha256sum -c SHA256SUMS)
 ```
 
-Os testes locais usam sockets de loopback. A saída fica em `dist/`. A [pipeline](.github/workflows/release.yml) valida a branch principal e pull requests. A tag `v1.0.0` aciona validação, build, SHA-256 e publicação dos arquivos no GitHub Releases. O ZIP inclui `config.xml`, `widget.info` e `index.html` na raiz.
+Os testes locais usam sockets de loopback. A saída fica em `dist/`. A [pipeline](.github/workflows/release.yml) valida a branch principal e pull requests. A tag `v1.1.0` aciona validação, build, SHA-256 e publicação dos arquivos no GitHub Releases. O ZIP inclui `config.xml`, `widget.info` e `index.html` na raiz.
 
 ## Créditos
 
 Licença [MIT](LICENSE). Do [Saimo-Site](https://github.com/SaimoTV/Saimo-Site) foram aproveitados a identidade visual, o ícone, o fundo, a organização do teclado e as regras de catálogo. O aviso original acompanha o widget. O [Orsay Revival](https://github.com/bszabi05/orsay-revival) e o [Jellyfin para Orsay](https://github.com/oherau/jellyfin-samsung-orsay-os) serviram de referência técnica. Consulte [arquitetura e licenças](docs/ARQUITETURA.md). Este port não é uma distribuição oficial desses projetos nem da Samsung.
+
+## Neo: filtros e testes
+
+Nas telas Filmes e Séries, pressione `1` para combinar gênero, ano/década, favoritos ou histórico e escolher ordenação. O Bridge oferece `--diagnostic` para identificar falhas sem imprimir URLs completas. Use apenas fontes autorizadas. Um resultado positivo em CI não garante reprodução ou desempenho no hardware físico.

@@ -2,7 +2,7 @@
 <widget xmlns="http://www.samsung.com/">
     <widgetname itemtype="string">Saimo Orsay</widgetname>
     <widgetid itemtype="string">SaimoOrsay</widgetid>
-    <ver itemtype="string">1.0.0</ver>
+    <ver itemtype="string">1.1.0</ver>
     <description itemtype="string">Saimo TV para Samsung Orsay</description>
     <author itemtype="group">
         <name itemtype="string">Saimo Orsay</name>

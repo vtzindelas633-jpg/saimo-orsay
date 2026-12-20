@@ -209,6 +209,11 @@
         }
         if (!accepted(result)) { lost(s, 'A TV recusou o vídeo. Confira o formato ou a conexão.'); }
     }
+    function compatible(entry) {
+        // Só excluir quando o metadado declarar explicitamente formato incompatível.
+        var label = String(entry.label || '');
+        return !/(?:\b(?:4k|8k|2160p|1440p|4320p|hevc|h[ .-]?265|av1|vp9)\b)/i.test(label);
+    }
     function play(item, seconds, callback) {
         stop();
         var s = active = {plugin: document.getElementById('pluginPlayer'), callback: callback,
@@ -220,7 +225,8 @@
         s.resolve = S.catalog.resolve(item, function (err) {
             if (s !== active) { return; }
             if (err) { finish(s, err); return; }
-            s.variants = item.variants && item.variants.length ? item.variants.slice() : [{url: item.url}];
+            s.variants = (item.variants && item.variants.length ? item.variants.slice() : [{url: item.url}]).filter(compatible);
+            if (!s.variants.length) { finish(s, 'Nenhuma qualidade compatível com esta TV. Use H.264 até 1080p.'); return; }
             start(s);
         });
     }
@@ -250,7 +256,7 @@
                     label = res ? res[1] + 'p' : rate ? Math.round(rate[1] / 1000) + ' kbps' : 'HLS';
                 } else if (label && rows[i] && rows[i].charAt(0) !== '#') {
                     url = S.catalog.absolute(s.item.url, rows[i].trim());
-                    if (url) { s.variants.push({url: url, label: label, hls: true}); }
+                    if (url && compatible({label:label})) { s.variants.push({url: url, label: label, hls: true}); }
                     label = '';
                 }
             }

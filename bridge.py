@@ -1,17 +1,23 @@
 #!/usr/bin/env python3
 """Saimo Legacy Bridge. HTTP local, limitado a uma TV e origens explícitas."""
 import argparse
+from pathlib import Path
 import hmac
 import http.client
 import ipaddress
 import re
 import secrets
 import socket
+import ssl
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, urljoin, urlsplit
 
 PLAYLIST_LIMIT = 2 * 1024 * 1024
+
+
+class DestinationDenied(ValueError):
+    pass
 NETWORKS = [ipaddress.ip_network(block) for block in
             ("192.168.0.0/16", "10.0.0.0/8", "172.16.0.0/12")]
 
@@ -29,7 +35,7 @@ def check_url(url, allowed):
             target.username is not None or '\\' in url or
             any(ord(c) < 33 or ord(c) == 127 for c in url) or
             target.netloc.lower() not in allowed):
-        raise ValueError("Destino não permitido")
+        raise DestinationDenied("Destino não permitido")
     return target
 
 
@@ -43,6 +49,7 @@ def upstream(url, allowed, byte_range):
             target.hostname, port, timeout=16)
         try:
             candidates = socket.getaddrinfo(target.hostname, port, type=socket.SOCK_STREAM)
+            last_error = None
             for _, _, _, _, address in candidates:
                 ip = ipaddress.ip_address(address[0])
                 if not ip.is_global or ip.is_multicast or ip.is_reserved:
@@ -53,10 +60,11 @@ def upstream(url, allowed, byte_range):
                 try:
                     connection.connect()
                     break
-                except OSError:
+                except OSError as error:
+                    last_error = error
                     connection.close()
             else:
-                raise OSError("Origem indisponível")
+                raise last_error or OSError("Origem indisponível")
             path = target.path or '/'
             if target.query:
                 path += '?' + target.query
@@ -84,7 +92,8 @@ def playlist(data, origin, base):
         target = urljoin(origin, value)
         if urlsplit(target).scheme not in ('http', 'https'):
             raise ValueError("Esquema não suportado")
-        return base + '/fetch?url=' + quote(target, safe='')
+        suffix = re.search(r'\.(m3u8|mp4|ts)$', urlsplit(target).path, re.I)
+        return base + '/fetch' + (suffix.group(0).lower() if suffix else '') + '?url=' + quote(target, safe='')
 
     output = []
     for line in data.decode('utf-8-sig').splitlines():
@@ -103,6 +112,10 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass  # URLs podem conter senhas.
 
+    def end_headers(self):
+        self.send_header('Access-Control-Allow-Origin', '*')
+        super().end_headers()
+
     def do_HEAD(self):
         self.do_GET()
 
@@ -115,21 +128,64 @@ class Handler(BaseHTTPRequestHandler):
         finally:
             self.server.slots.release()
 
+    def test_video(self):
+        data = self.server.test_data
+        if not data:
+            self.send_error(404, 'Teste local nao configurado')
+            return
+        start, end = 0, len(data) - 1
+        value = self.headers.get('Range')
+        if value:
+            match = re.fullmatch(r'bytes=(\d*)-(\d*)', value)
+            if match and match.group(1):
+                start = int(match.group(1))
+                end = min(end, int(match.group(2))) if match.group(2) else end
+            elif match and match.group(2) and int(match.group(2)) > 0:
+                start = max(0, len(data) - int(match.group(2)))
+            else:
+                start = len(data)
+            if start > end:
+                self.send_response(416)
+                self.send_header('Content-Range', 'bytes */%d' % len(data))
+                self.send_header('Content-Length', '0')
+                self.end_headers()
+                return
+        self.send_response(206 if value else 200)
+        self.send_header('Content-Type', 'video/mp4')
+        self.send_header('Accept-Ranges', 'bytes')
+        self.send_header('Content-Length', str(end - start + 1))
+        self.send_header('Cache-Control', 'no-store')
+        if value:
+            self.send_header('Content-Range', 'bytes %d-%d/%d' % (start, end, len(data)))
+        self.end_headers()
+        if self.command == 'GET':
+            self.wfile.write(data[start:end + 1])
+
     def forward(self):
+        host = '-'
         sent = False
         connection = response = None
         try:
             request = urlsplit(self.path)
+            test_route = '/' + self.server.token + '/test.mp4'
+            if hmac.compare_digest(request.path.encode(), test_route.encode()) and not request.query:
+                self.test_video()
+                return
             expected = '/' + self.server.token + '/fetch'
             if not any(hmac.compare_digest(request.path.encode(), (expected + suffix).encode())
-                       for suffix in ('', '.ts', '.mp4', '.m3u8')):
+                       for suffix in ('', '.ts', '.mp4', '.m3u8', '.jpg', '.jpeg', '.png', '.gif')):
                 raise ValueError("Rota inválida")
             urls = parse_qs(request.query, max_num_fields=1).get('url', [])
             byte_range = self.headers.get('Range')
             if len(urls) != 1 or (byte_range and not re.fullmatch(r'bytes=(?:\d+-\d*|-\d+)', byte_range)):
                 raise ValueError("Pedido inválido")
+            # Log only a validated hostname; never the URL, token, path or query.
+            host = urlsplit(urls[0]).hostname or '-'
+            if not re.fullmatch(r'[A-Za-z0-9.-]{1,253}', host):
+                host = '-'
             connection, response, url = upstream(urls[0], self.server.allowed, byte_range)
             if response.status not in (200, 206):
+                self.server.report(host, 'HTTP %s' % response.status)
                 self.send_error(response.status if 400 <= response.status < 600 else 502)
                 return
             kind = response.getheader('Content-Type', 'application/octet-stream').split(';')[0]
@@ -140,8 +196,10 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("Codificação não suportada")
             length = response.getheader('Content-Length', '')
             content_range = response.getheader('Content-Range', '')
-            head = response.read(10)
-            if head.lstrip(b'\xef\xbb\xbf').startswith(b'#EXTM3U'):
+            head = response.read(10) if self.command == 'GET' or 'mpegurl' in kind.lower() or urlsplit(url).path.lower().endswith('.m3u8') else b''
+            if response.status == 206 and not re.fullmatch(r'bytes \d+-\d+/(?:\d+|\*)', content_range):
+                raise ValueError("Content-Range inválido")
+            if response.status == 200 and head.lstrip(b'\xef\xbb\xbf').startswith(b'#EXTM3U'):
                 data = head + response.read(PLAYLIST_LIMIT + 1)
                 if len(data) > PLAYLIST_LIMIT:
                     raise ValueError("Lista grande demais")
@@ -152,8 +210,15 @@ class Handler(BaseHTTPRequestHandler):
                     length, content_range = str(len(head)), ''
                 else:
                     head = data
-            self.send_response(206 if content_range else 200)
-            self.send_header('Access-Control-Allow-Origin', '*')
+            if response.status == 200 and kind == 'application/octet-stream':
+                if head.startswith(b'\xff\xd8\xff'):
+                    kind = 'image/jpeg'
+                elif head.startswith(b'\x89PNG\r\n\x1a\n'):
+                    kind = 'image/png'
+                elif head.startswith((b'GIF87a', b'GIF89a')):
+                    kind = 'image/gif'
+            self.send_response(response.status)
+            self.server.report(host, 'HTTP %s · %s' % (response.status, kind))
             self.send_header('Cache-Control', 'no-store')
             self.send_header('X-Content-Type-Options', 'nosniff')
             self.send_header('Content-Security-Policy', "default-src 'none'; sandbox")
@@ -170,7 +235,15 @@ class Handler(BaseHTTPRequestHandler):
                 while head:
                     self.wfile.write(head)
                     head = response.read1(65536)
-        except (ValueError, UnicodeError, OSError, http.client.HTTPException):
+        except DestinationDenied:
+            self.server.report(host, 'Destino não permitido')
+            if not sent:
+                self.send_error(403, 'Destino nao permitido')
+        except (ValueError, UnicodeError, OSError, http.client.HTTPException) as error:
+            reason = ('TLS' if isinstance(error, ssl.SSLError) else
+                      'Destino ou formato recusado' if isinstance(error, ValueError) else
+                      'Rede / transferência')
+            self.server.report(host, reason)
             if not sent:
                 self.send_error(502, 'Verifique origens, TLS e formato')
         finally:
@@ -183,9 +256,15 @@ class Handler(BaseHTTPRequestHandler):
 class Bridge(ThreadingHTTPServer):
     def __init__(self, address, tv, allowed, token):
         self.tv, self.allowed, self.token = tv, allowed, token
+        self.diagnostic = False
+        self.test_data = None
         self.slots = threading.BoundedSemaphore(8)
         super().__init__(address, Handler)
         self.base = 'http://%s:%d/%s' % (*self.server_address, token)
+
+    def report(self, host, reason):
+        if self.diagnostic:
+            print('Bridge: %s — %s' % (host, reason), flush=True)
 
     def verify_request(self, request, client_address):
         request.settimeout(20)
@@ -199,6 +278,8 @@ def main():
     parser.add_argument('--port', type=int, default=8765)
     parser.add_argument('--allow', required=True, nargs='+', help='hosts públicos exatos com porta se explícita')
     parser.add_argument('--token', default=secrets.token_hex(8))
+    parser.add_argument('--diagnostic', action='store_true', help='erros e host, sem URL ou credenciais')
+    parser.add_argument('--test-video', type=Path, help='MP4 H.264 local autorizado, até 8 MiB')
     args = parser.parse_args()
     if not re.fullmatch('[A-Za-z0-9_-]{12,128}', args.token) or not 1024 <= args.port <= 65535:
         parser.error('Use porta de 1024 a 65535 e código de 12 a 128 caracteres')
@@ -207,6 +288,14 @@ def main():
             sock.connect((args.tv, 80))
             args.ip = lan(sock.getsockname()[0])
     with Bridge((args.ip, args.port), args.tv, {host.lower() for host in args.allow}, args.token) as server:
+        server.diagnostic = args.diagnostic
+        if args.test_video:
+            with args.test_video.open('rb') as file:
+                data = file.read(8 * 1024 * 1024 + 1)
+            if len(data) > 8 * 1024 * 1024 or data[4:8] != b'ftyp':
+                parser.error('O teste deve ser um MP4 local de até 8 MiB.')
+            server.test_data = data
+            print('Teste local disponível nos Ajustes da TV', flush=True)
         print('Saimo Legacy Bridge • informe na TV', server.base, flush=True)
         try:
             server.serve_forever()

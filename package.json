@@ -1,7 +1,7 @@
 {
   "name": "saimo-orsay",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "scripts": {
     "check": "node tools/check.js && bash -n tools/instalar.sh",
     "test": "npm run check && for file in tests/*.js; do node \"$file\" || exit 1; done && python3 -m unittest discover -s tests",

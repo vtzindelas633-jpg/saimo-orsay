@@ -8,7 +8,7 @@ import sys
 from xml.etree import ElementTree as ET
 from zipfile import BadZipFile, ZipFile
 
-PACKAGE = "Saimo-Orsay-v1.0.0.zip"
+PACKAGE = "Saimo-Orsay-v1.1.0.zip"
 WIDGET_ID = "SaimoOrsay"
 TITLE = "Saimo Orsay"
 DOWNLOAD = "/Widget/SaimoOrsay.zip"

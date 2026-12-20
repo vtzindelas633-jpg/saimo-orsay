@@ -72,6 +72,7 @@
             add(node, 'b', color, letter);
             add(node, 'span', '', word);
         }
+        if (data.filter) { hint('', '1', 'Filtros'); }
         if (rows.length > 1) { hint('', '0', view === 'detail' ? 'Temporadas' : 'Categorias'); }
         if (rows.length || view === 'detail') { hint('red', 'A', 'Favorito'); }
         hint('green', 'B', 'Buscar');
@@ -87,7 +88,9 @@
             url = String(url).replace(/^(https?:\/\/image\.tmdb\.org\/t\/p\/)(?:w[0-9]+|original)\//i, '$1' + size + '/');
         }
         var source = url && /^https?:\/\//i.test(url) ? S.core.media(url) : '';
-        if ((img.getAttribute('src') || '') === source) { return; }
+        if ((img.getAttribute('src') || '') === source && !img._saimoFailed) { return; }
+        if (img._saimoFailed && img._saimoFailed === source && img._saimoRetry > +new Date()) { return; }
+        img._saimoFailed = null;
         visible(img, false);
         if (img.id !== 'scene') { visible(img.previousSibling, true); }
         img.onload = img.onerror = null;
@@ -97,7 +100,7 @@
             if (img.id !== 'scene') { visible(img.previousSibling, false); }
             visible(img, true);
         };
-        img.onerror = function () { visible(img, false); };
+        img.onerror = function () { img._saimoFailed = source; img._saimoRetry = +new Date() + 30000; visible(img, false); };
         img.src = source;
     }
     function releaseArt() {
@@ -213,6 +216,9 @@
                 desc = 'Nenhum título disponível. Atualize as listas ou verifique suas fontes em Ajustes.';
                 buttons[0] = ['Atualizar', 'refresh'];
             }
+        } else if (data.filter && (data.filter.genre || data.filter.year || data.filter.sort || data.filter.state)) {
+            desc = data.filtering ? 'Filtrando o catálogo…' : 'Nenhum título corresponde aos filtros.';
+            buttons = [['Filtros', 'filters'], ['Limpar filtros', 'filterClear']];
         } else if (view === 'search') {
             title = 'Buscar';
             desc = data.query ? 'Nenhum resultado para “' + data.query.substr(0, 60) + '”.' :
@@ -236,6 +242,7 @@
             ['Atualizar catálogos', 'refresh', 'Recarregue suas fontes e o guia de programação.'],
             ['Guia de programação' + (data.epg ? '   •   ativo' : ''), 'epg', 'Informe a URL do guia XMLTV ou JSON do Saimo. Deixe o campo vazio para desativar o guia.'],
             ['Saimo Legacy Bridge' + (data.bridge ? '   •   ativo' : ''), 'bridge', 'Se a conexão direta falhar, informe o endereço do Bridge na rede local. Deixe vazio para voltar ao acesso direto.'],
+            ['Teste local de vídeo', 'testVideo', 'Reproduz um MP4 próprio pelo Bridge iniciado com --test-video. Não consulta fontes externas.'],
             ['Limpar histórico', 'clear', 'Apague o histórico e as posições salvas para continuar assistindo.']
         ];
         var sources = data.sources || [], i;
@@ -322,7 +329,9 @@
         show('info', !empty && !config);
         show('buttons', detailView);
         text('section', detailView ? 'Detalhes' : labels[tab] + (name === 'search' && data.query ?
-            '   /   ' + data.query.substr(0, 40) : ''));
+            '   /   ' + data.query.substr(0, 40) : data.filter ?
+            '   /   ' + (data.filter.genre || 'Todos os gêneros') +
+            (data.filter.year ? ' · ' + data.filter.year + (data.filter.year.length === 3 ? '0s' : '') : '') : ''));
         guide();
         draw();
     }
@@ -424,11 +433,46 @@
             });
         });
     }
+    function filterState(value) {
+        return value === 'favorite' ? 'Favoritos' : value === 'history' ? 'No histórico' :
+            value === 'unseen' ? 'Fora do histórico' : 'Todos';
+    }
+    function filterMenu() {
+        var rule = data.filter || {};
+        dialog('filter', 'Filtros do catálogo', 'Setas para escolher · OK para alterar · RETURN para voltar');
+        show('field', false);
+        popup.options = ['Gênero: ' + (rule.genre || 'Todos'), 'Ano ou década: ' + (rule.year || 'Todos'),
+            'Ordem: ' + (rule.sort === 'title' ? 'A–Z' : rule.sort === 'year' ? 'Mais recentes' : 'Original'),
+            'Coleção: ' + filterState(rule.state), 'Limpar filtros'];
+        filterOptions();
+    }
+    function filterOptions() {
+        var i;
+        text('keys', '');
+        for (i = 0; i < popup.options.length; i++) {
+            add(el('keys'), 'div', 'option' + (i === popup.y ? ' focus' : ''), popup.options[i]);
+        }
+    }
     function dialogKey(key) {
         var p = popup, column = key === 'left' ? -1 : key === 'right' ? 1 : 0;
         var line = key === 'up' ? -1 : key === 'down' ? 1 : 0, label;
         if (key === 'back') { dismiss(); return; }
-        if (p.mode === 'category') {
+        if (p.mode === 'filter') {
+            if (key === 'ok') {
+                var rule = data.filter || {}, choice = p.y;
+                dismiss();
+                if (choice === 0 || choice === 1) {
+                    keyboard(choice === 0 ? 'Gênero (vazio = todos)' : 'Ano: 2020 ou década: 202',
+                        choice === 0 ? rule.genre || '' : rule.year || '', 'Aplicar', function (value) {
+                            action('filter', {field:choice === 0 ? 'genre' : 'year', value:value});
+                        });
+                } else if (choice === 2) {
+                    action('filter', {field:'sort',value:!rule.sort ? 'title' : rule.sort === 'title' ? 'year' : ''});
+                } else if (choice === 3) {
+                    action('filter', {field:'state',value:!rule.state ? 'favorite' : rule.state === 'favorite' ? 'history' : rule.state === 'history' ? 'unseen' : ''});
+                } else { action('filter',{field:'clear'}); }
+            } else { p.y = bound(p.y + line, p.options.length); filterOptions(); }
+        } else if (p.mode === 'category') {
             if (key === 'ok') {
                 pos.actions = false;
                 pos.row = p.y;
@@ -547,7 +591,9 @@
         if (name === 'search') { input('search'); }
     }
     function select(command, value) {
-        if (command === 'episodes') { pos.actions = false; draw(); }
+        if (command === 'filters') { filterMenu(); }
+        else if (command === 'filterClear') { action('filter',{field:'clear'}); }
+        else if (command === 'episodes') { pos.actions = false; draw(); }
         else if (command === 'synopsis') { synopsis(value); }
         else if (command === 'menu') { choosePage(value); }
         else if (command === 'xtream') { xtream(); }
@@ -578,6 +624,7 @@
             else { action('back'); }
             return;
         }
+        if (name === '1' && data.filter) { filterMenu(); return; }
         if (name === '0' && rows.length > 1) { categories(); return; }
         if (name === 'blue') { choosePage('settings'); return; }
         if (name === 'green') { choosePage('search'); return; }

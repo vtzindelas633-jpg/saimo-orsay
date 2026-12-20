@@ -142,6 +142,9 @@ function createRuntime(overrides) {
     const target = base + '/fetch.m3u8?url=' + encodeURIComponent(url);
     assert.equal(core.media(url), target);
     assert.equal(core.media(target), target);
+    assert.equal(core.media(base + '/test.mp4'), base + '/test.mp4');
+    const image = 'https://example.org/art.png';
+    assert.equal(core.media(image), base + '/fetch.png?url=' + encodeURIComponent(image));
     const results = [];
     const record = (error, body) => results.push(error || body);
     core.get(url, record);

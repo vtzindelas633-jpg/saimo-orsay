@@ -83,6 +83,7 @@ def build(folder):
         (folder / src.name).write_bytes(src.read_bytes())
     (folder / "KIT.sha256").write_bytes(checksums(folder))
     archive(folder / KIT, {f.name: f.read_bytes() for f in folder.iterdir()})
+    archive(folder / f"Saimo-USB-v{VERSION}.zip", {"SaimoOrsay/" + name: data for name, data in files.items()})
     (folder / "SHA256SUMS").write_bytes(checksums(folder))
 
 

@@ -20,3 +20,17 @@ Primeiro teste sem Bridge. O widget usa a rede e o player da TV diretamente. O B
 - O Bridge só consulta hosts públicos explicitamente permitidos, inclusive após redirecionamentos. Não use curingas. Um HTTP 502 pode significar host ausente, certificado inválido, origem fora do ar ou formato incompatível. Para um servidor local, desative o Bridge e use o acesso direto.
 - Até oito transferências simultâneas. Os vídeos passam por blocos e aceitam Range simples quando suportado pela origem. Listas iniciadas por #EXTM3U têm limite de 2 MiB neste modo. O Bridge resolve referências relativas em HLS, sem retirar proteções. Não há transcodificação, quebra de DRM, cabeçalhos personalizados, cookies ou remux. Use fontes compatíveis com o decodificador da TV.
 - Se o Android suspender o Termux, a reprodução pode parar. Mantenha o processo em primeiro plano e confira as opções de bateria. Uma mudança de IP exige reconfiguração.
+
+### Diagnóstico (1.1.0)
+
+Acrescente `--diagnostic` ao comando habitual para registrar erros e o hostname, sem exibir URLs completas ou credenciais. O Bridge mantém a lista de permissões explícitas e não contorna DRM. Um host recusado não comprova que seja uma fonte autorizada.
+
+O diagnóstico registra status HTTP e MIME de respostas e motivos de falha. A lista de hosts continua explícita; não há autorização automática, remoção de DRM ou transcodificação. Imagens PNG/JPEG/GIF com MIME genérico podem ser identificadas pelo cabeçalho binário.
+
+### Teste local independente de fontes externas
+
+Com um MP4 H.264 próprio e autorizado de até 8 MiB, acrescente `--test-video /caminho/teste.mp4` ao comando do Bridge. Em Ajustes, escolha **Teste local de vídeo**. O vídeo é servido apenas à TV autorizada, com o token existente, sem consultar servidores externos nem gravar histórico. Se a conexão ou reprodução falhar aqui, investigue o player nativo e a rede local antes de investigar catálogos. Para gerar um vídeo sintético no Termux, caso tenha FFmpeg instalado:
+
+```sh
+ffmpeg -f lavfi -i color=c=blue:s=320x180:r=15 -t 5 -c:v libx264 -profile:v baseline -pix_fmt yuv420p -movflags +faststart -an teste.mp4
+```
