@@ -131,7 +131,10 @@
                 movie = /\/movie\/|\.(?:mp4|mkv|avi|mov)(?:$|\?)/i.test(link) ||
                     /filme|movies|\bvod\b/i.test(group) || info.duration > 0, key, item, series;
             if (!link || info.skip || !name) { return; }
-            key = (match ? '$s' : '$v') + group + ':' + (match ? match[1] : name);
+            // Agrupa pela categoria efetiva: episódio sem group-title cai em
+            // "Séries" e não pode virar uma segunda série com o mesmo título.
+            key = (match ? '$s' : '$v') + (group || (match ? 'Séries' : '')) + ':' +
+                (match ? match[1].trim() : name);
             item = byKey[key];
             if (match) {
                 series = item;
